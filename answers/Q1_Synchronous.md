@@ -1,4 +1,3 @@
-
 # Q1. Are Django signals synchronous or asynchronous by default?
 
 ![Q1 Output](screenshots/Q1.png)

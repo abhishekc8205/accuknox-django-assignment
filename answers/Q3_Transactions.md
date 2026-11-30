@@ -1,4 +1,3 @@
-
 # Q3. Do Django signals run in the same database transaction as the caller?
 
 ![Q3 Output](screenshots/Q3.png)

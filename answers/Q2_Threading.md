@@ -1,4 +1,3 @@
-
 # Q2. Do Django signals run in the same thread as the caller?
 
 ![Q2 Output](screenshots/Q2.png)

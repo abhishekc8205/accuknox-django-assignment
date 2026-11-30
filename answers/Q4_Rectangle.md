@@ -1,4 +1,3 @@
-
 # Q4. Create a custom iterable Rectangle class
 
 ![Q4 Output](screenshots/Q4.png)

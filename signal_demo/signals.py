@@ -1,6 +1,7 @@
 
 import threading
 
+from django.db import transaction
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 
@@ -13,7 +14,8 @@ _last_receiver_thread_id = None
 @receiver(post_save, sender=Item)
 def item_created_receiver(sender, instance, created, **kwargs):
     """
-    A synchronous receiver for Item.post_save.
+    Synchronous receiver for Item.post_save.
+    Captures the actual thread ID inside the receiver.
     """
     global _last_receiver_thread_id
 
@@ -32,8 +34,6 @@ def run_signal_demo():
     and database transaction rollback.
     """
     global _last_receiver_thread_id
-
-    from django.db import transaction
 
     # Q1 - Synchronous execution
     print("\nQ1 - Synchronous execution")
