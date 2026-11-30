@@ -1,3 +1,4 @@
+
 # Q2. Do Django signals run in the same thread as the caller?
 
 ![Q2 Output](screenshots/Q2.png)
@@ -13,5 +14,7 @@ python manage.py demo_signals
 ```
 
 The output displays the caller's thread ID and the receiver's thread ID. Both IDs are the same.
+
+This proves that the synchronous signal receiver executes in the caller's thread.
 
 **Conclusion:** A synchronous Django signal receiver runs in the same thread as the caller.
