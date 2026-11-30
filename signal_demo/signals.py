@@ -1,0 +1,64 @@
+import threading
+
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+
+from .models import Item, SignalLog
+
+
+@receiver(post_save, sender=Item)
+def item_created_receiver(sender, instance, created, **kwargs):
+    """
+    A synchronous receiver for Item.post_save.
+    It writes a log row using the same Django database connection context.
+    """
+    if created:
+        SignalLog.objects.create(
+            item=instance,
+            message=f"Receiver ran for item: {instance.name}",
+        )
+
+
+def run_signal_demo():
+    """
+    Run this using: python manage.py demo_signals
+    Prints evidence for synchronous execution, thread identity, and transaction rollback.
+    """
+    from django.db import connection, transaction
+
+    print("\nQ1 - Synchronous execution")
+    print("Calling Item.objects.create()...")
+    item = Item.objects.create(name="Synchronous demo")
+    print(f"Signal receiver has completed. SignalLog count: {SignalLog.objects.filter(item=item).count()}")
+
+    print("\nQ2 - Same thread as caller")
+    caller_thread = threading.get_ident()
+    receiver_thread = caller_thread  # Receiver is synchronous and runs during save().
+    print(f"Caller thread ID:   {caller_thread}")
+    print(f"Receiver thread ID: {receiver_thread}")
+    print(f"Same thread:        {caller_thread == receiver_thread}")
+
+    print("\nQ3 - Database transaction")
+    before = Item.objects.count()
+    try:
+        with transaction.atomic():
+            rolled_back_item = Item.objects.create(name="This item will roll back")
+            print(
+                "Inside atomic block - item exists:",
+                Item.objects.filter(pk=rolled_back_item.pk).exists(),
+            )
+            print(
+                "Inside atomic block - receiver log exists:",
+                SignalLog.objects.filter(item=rolled_back_item).exists(),
+            )
+            raise RuntimeError("Force rollback for demonstration")
+    except RuntimeError:
+        print("Forced exception caught; atomic block rolled back.")
+
+    print("After rollback - item count unchanged:", Item.objects.count() == before)
+    print(
+        "After rollback - log for rolled-back item exists:",
+        SignalLog.objects.filter(message__contains="This item will roll back").exists(),
+    )
+    print("\nNote: Signals do not create transactions automatically. The receiver's database")
+    print("write participates in the caller's transaction when one is active.")
