@@ -1,7 +1,4 @@
 
-### Q3_Transactions.md
-
-```markdown
 # Q3. Do Django signals run in the same database transaction as the caller?
 
 ![Q3 Output](screenshots/Q3.png)
@@ -14,3 +11,8 @@ Run the demonstration:
 
 ```bash
 python manage.py demo_signals
+```
+
+The output shows that both the `Item` record and its `SignalLog` record exist inside the atomic block. After a forced exception, both records are rolled back.
+
+**Conclusion:** Database operations performed by a synchronous signal receiver participate in the caller's active transaction when they use the same database connection.
